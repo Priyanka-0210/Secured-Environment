@@ -1,0 +1,34 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local databases, sandbox workspaces & runtime audit logs
+*.db
+*.sqlite
+*.sqlite3
+logs/
+.sandbox_workspaces/
+.audit_data/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

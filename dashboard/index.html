@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secured_Environment — Security Control Room</title>
+  <link rel="stylesheet" href="/dashboard/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" id="service-title">Secured_Environment</span>
+          <span class="brand-meta" id="service-subtitle">Connecting...</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">MENU</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview" onclick="switchView('overview')">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="agents" onclick="switchView('agents')">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+          </span>
+          <span>Agents &amp; Sandbox</span>
+        </button>
+        <button class="nav-item" data-view="approvals" onclick="switchView('approvals')">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <span>Approval Gateway</span>
+          <span class="nav-badge" id="nav-badge-approvals">0</span>
+        </button>
+        <button class="nav-item" data-view="incidents" onclick="switchView('incidents')">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          <span>Alerts &amp; Incidents</span>
+          <span class="nav-badge badge-danger" id="nav-badge-incidents">0</span>
+        </button>
+        <button class="nav-item" data-view="audit" onclick="switchView('audit')">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </span>
+          <span>Audit &amp; Policies</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">POSTURE</div>
+      <div class="sidebar-posture" id="sidebar-posture">
+        <div class="muted">Checking posture...</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="muted" id="last-sync">Syncing...</div>
+        <button class="btn btn-outline btn-sm" onclick="refreshAll()">Refresh Now</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="global-search" type="text" placeholder="Filter events, policies, or targets..." oninput="applyGlobalFilter()" />
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="posture-row" id="posture-pills"></div>
+          <button class="icon-btn" onclick="toggleTheme()" title="Toggle Light / Dark theme" id="theme-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="icon-btn bell-btn" onclick="switchView('incidents')" title="View open alerts">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-dot" id="bell-count">0</span>
+          </button>
+          <div class="owner-chip">
+            <div class="owner-avatar">SO</div>
+            <div class="owner-info">
+              <span class="owner-name">System Owner</span>
+              <span class="owner-role">Control Plane</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="view active" id="view-overview">
+          <div class="overview-grid">
+            <div class="overview-left">
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <div class="kpi-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  </div>
+                  <span class="kpi-label">Persisted Audit Events</span>
+                  <div class="kpi-bottom">
+                    <strong class="kpi-value" id="m-events">—</strong>
+                    <span class="trend-pill trend-ok" id="m-ordinary-pill">— ordinary</span>
+                  </div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-icon icon-danger">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                  </div>
+                  <span class="kpi-label">Blocked &amp; Violations</span>
+                  <div class="kpi-bottom">
+                    <strong class="kpi-value" id="m-violations">—</strong>
+                    <span class="trend-pill trend-danger" id="m-incidents-pill">— incidents</span>
+                  </div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-icon icon-warn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  </div>
+                  <span class="kpi-label">Pending Approvals</span>
+                  <div class="kpi-bottom">
+                    <strong class="kpi-value" id="m-approvals">—</strong>
+                    <span class="trend-pill trend-neutral" id="m-alerts-pill">— open alerts</span>
+                  </div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-icon icon-brand">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                  </div>
+                  <span class="kpi-label">Running Containers</span>
+                  <div class="kpi-bottom">
+                    <strong class="kpi-value" id="m-containers">—</strong>
+                    <span class="trend-pill trend-ok" id="m-runtime-pill">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Runtime Events by Category</h2>
+                    <p class="card-sub">Live distribution from MonitoringEngine</p>
+                  </div>
+                </div>
+                <div id="category-chart" class="chart-box"></div>
+              </div>
+            </div>
+
+            <div class="card gauge-card">
+              <div class="card-head">
+                <div>
+                  <h2>Policy Compliance Rate</h2>
+                  <p class="card-sub">Calculated from persisted SQLite audit log</p>
+                </div>
+              </div>
+              <div class="gauge-wrap" id="compliance-gauge"></div>
+              <p class="gauge-note" id="compliance-note">Waiting for telemetry...</p>
+              <div class="gauge-stats">
+                <div><span class="muted">Ordinary</span><strong id="g-ordinary">—</strong></div>
+                <div><span class="muted">Violations</span><strong id="g-violations">—</strong></div>
+                <div><span class="muted">Incidents</span><strong id="g-incidents">—</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Audit Activity Timeline</h2>
+                <p class="card-sub">Recent recorded events vs. blocked violations</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="verifyIntegrity()">Verify SHA-256 Chain</button>
+            </div>
+            <div id="timeline-chart" class="chart-box"></div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Quick Action Evaluator &amp; Sandbox Runner</h2>
+                  <p class="card-sub">Test PermissionEngine or execute inside isolated Docker</p>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>Agent
+                  <select id="sim-agent" onchange="loadWorkspaceFiles()"></select>
+                </label>
+                <label>Action Type
+                  <select id="sim-action"></select>
+                </label>
+              </div>
+              <label class="field">Target (Path, Command, Package, or Host)
+                <input id="sim-target" type="text" placeholder="Enter target path, command, package, or domain" />
+              </label>
+              <div class="form-row">
+                <label>Approval ID (optional)
+                  <input id="sim-approval-id" type="text" placeholder="apr-..." />
+                </label>
+                <label>One-Time Token (optional)
+                  <input id="sim-approval-token" type="password" placeholder="Paste single-use token" />
+                </label>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="evaluateAction()">Evaluate Policy</button>
+                <button class="btn btn-dark" onclick="runInSandbox()">Run in Sandbox</button>
+              </div>
+              <pre id="sim-output" class="console">No action submitted in this session yet.</pre>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Host Isolation &amp; Hardening</h2>
+                  <p class="card-sub">Real container profile and host runtime probes</p>
+                </div>
+              </div>
+              <div id="hardening-box" class="stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-agents">
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Registered Autonomous Agents</h2>
+                  <p class="card-sub">Suspend, terminate containers, or reactivate with host password</p>
+                </div>
+              </div>
+              <div id="agents-list" class="stack"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Agent Workspace Files (Live Disk)</h2>
+                  <p class="card-sub">Actual files stored in isolated host mount</p>
+                </div>
+              </div>
+              <div id="workspace-files" class="stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-approvals">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Host Approval Gateway</h2>
+                <p class="card-sub">Authenticate independently to grant single-use scoped tokens</p>
+              </div>
+            </div>
+            <label class="field" style="max-width:420px;">Host Operator Password (never shared with agents)
+              <input id="owner-password" type="password" placeholder="Enter host approval password" />
+            </label>
+            <div id="approvals-list" class="stack"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-incidents">
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Active Security Alerts</h2>
+                  <p class="card-sub">Unresolved runtime &amp; workspace diff detections</p>
+                </div>
+              </div>
+              <div id="alerts-list" class="stack"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Escalated Security Incidents</h2>
+                  <p class="card-sub">High &amp; critical violations persisted in SQLite</p>
+                </div>
+              </div>
+              <div id="incidents-list" class="stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-audit">
+          <div class="card" style="margin-bottom:1.25rem;">
+            <div class="card-head">
+              <div>
+                <h2>Persistent Audit Log</h2>
+                <p class="card-sub">Tamper-evident SHA-256 hash-chained records</p>
+              </div>
+              <div class="btn-row" style="margin:0;">
+                <select id="audit-filter" onchange="loadAuditEvents()">
+                  <option value="">All Classifications</option>
+                  <option value="ORDINARY">ORDINARY</option>
+                  <option value="POLICY_VIOLATION">POLICY_VIOLATION</option>
+                  <option value="SECURITY_INCIDENT">SECURITY_INCIDENT</option>
+                </select>
+                <button class="btn btn-outline btn-sm" onclick="verifyIntegrity()">Verify Integrity</button>
+              </div>
+            </div>
+            <div id="audit-list" class="stack scroll-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Active Policy Rules</h2>
+                <p class="card-sub">Evaluated in strict DENY &gt; REQUIRE_APPROVAL &gt; ALLOW order</p>
+              </div>
+            </div>
+            <div id="policy-table" class="policy-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/dashboard/static/app.js"></script>
+</body>
+</html>
